@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PulseChaos · Run telemetry</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>PulseChaos</div>
+      <p id="connection" class="connection" role="status" data-state="reconnecting">Reconnecting</p>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="page-heading">
+      <h1>Run telemetry</h1>
+      <p id="last-update">Waiting for the first snapshot</p>
+    </header>
+    <section aria-label="Run metrics">
+      <dl class="kpis">
+        <div class="kpi"><dt>Active VUs</dt><dd id="active-vus">—</dd></div>
+        <div class="kpi"><dt>Real-time QPS</dt><dd id="qps">—</dd></div>
+        <div class="kpi"><dt>Success Rate</dt><dd id="success-rate">—</dd></div>
+        <div class="kpi"><dt>Throughput <span>MB/s</span></dt><dd id="throughput">—</dd></div>
+        <div class="kpi"><dt>Total Requests</dt><dd id="total-requests">—</dd></div>
+        <div class="kpi"><dt>Chaos Injected</dt><dd id="chaos-count">—</dd></div>
+      </dl>
+    </section>
+
+    <div class="panel-grid">
+      <section class="panel">
+        <div class="panel-heading"><h2>Request activity</h2><span>Trailing 60s</span></div>
+        <ul class="legend" aria-label="Request activity series">
+          <li class="qps">QPS · left axis</li>
+          <li class="vus">Active VUs · right axis</li>
+        </ul>
+        <canvas id="activity-chart" role="img" aria-label="Requests per second and active virtual users over time"></canvas>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h2>Latency percentiles</h2><span>Trailing 60s</span></div>
+        <ul class="legend" aria-label="Latency series in milliseconds">
+          <li class="p50">P50</li><li class="p90">P90</li><li class="p95">P95</li>
+          <li class="p99">P99</li><li class="p999">P99.9</li>
+        </ul>
+        <canvas id="latency-chart" role="img" aria-label="P50, P90, P95, P99, and P99.9 latency over time in milliseconds"></canvas>
+      </section>
+    </div>
+
+    <div class="panel-grid breakdown">
+      <section class="panel">
+        <div class="panel-heading"><h2>HTTP status codes</h2><span>Run totals</span></div>
+        <ul id="statuses" class="statuses"><li class="empty">No status codes recorded</li></ul>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h2>Error breakdown</h2><span>Run totals</span></div>
+        <table>
+          <thead><tr><th scope="col">Category</th><th scope="col">Requests</th></tr></thead>
+          <tbody id="errors"><tr><td class="empty" colspan="2">No errors recorded</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,5 +1,5 @@
-# Build artifacts
-dist/
+# Build artifacts (root dist/ only; keep web/dist/ tracked for go:embed)
+/dist/
 *.exe
 *.out
 
