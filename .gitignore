@@ -1,0 +1,14 @@
+# Build artifacts
+dist/
+*.exe
+*.out
+
+# Generated benchmark reports
+reports/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,38 @@
+# Run against a local service that accepts POST requests at /benchmark.
+target:
+  url: "http://127.0.0.1:8080/benchmark?user={{csv.name}}"
+  method: POST
+  headers:
+    Content-Type: application/json
+    X-Request-ID: "{{uuid}}"
+    X-Sequence: "{{seq}}"
+  body: '{"name":"{{csv.name}}","request_id":"{{uuid}}","sequence":{{seq}}}'
+  request_timeout: 3s
+
+load:
+  mode: spike
+  vus: 2
+  stages:
+    - { duration: 3s, target_vus: 2 }
+    - { duration: 1s, target_vus: 20 }
+    - { duration: 5s, target_vus: 20 }
+    - { duration: 2s, target_vus: 2 }
+  grace_period: 2s
+
+data_pool:
+  csv_file: users.csv
+
+chaos:
+  enabled: true
+  drop_rate: 0.02
+  fuzz_rate: 0.01
+  jitter_mean: 20ms
+  jitter_std_dev: 5ms
+  random_seed: 42
+
+telemetry:
+  enabled: true
+  addr: "127.0.0.1:18080"
+
+report:
+  output_dir: reports

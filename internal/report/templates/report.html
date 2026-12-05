@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseChaos benchmark report</title>
+<style>
+:root{color-scheme:dark;color:#e9eff7;background:#0e1521;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{max-width:76rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem)}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.04em;line-height:1.1;margin:.2rem 0 .7rem}
+h2{font-size:1.2rem;margin:0 0 .8rem}
+h3{margin:.25rem 0;font-size:1rem}
+p{margin:.4rem 0;color:#b0bfd1;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+section,article{background:#151f30;border:1px solid #2b3a50;border-radius:.8rem;padding:1.1rem}
+.trend{margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.4rem .15rem;text-align:left;border-bottom:1px solid #2b3a50}
+td:last-child,th:last-child{text-align:right}
+code{overflow-wrap:anywhere}
+svg{display:block;width:100%;height:auto;color:#b0bfd1}
+svg text{fill:currentColor;font:13px system-ui,sans-serif}
+.gridlines{stroke:#34435a;fill:none}
+.qps{stroke:#57e1b7;fill:none;stroke-width:2}
+.latency{stroke:#c3a9ff;fill:none;stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.5rem;color:#b0bfd1}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.17rem;margin-right:.4rem;vertical-align:middle;background:#57e1b7}
+.legend span+span::before{background:#c3a9ff}
+article+article{margin-top:.7rem}
+article strong{color:#8ab7ff;font-size:.85rem}
+article[data-severity="Warning"] strong{color:#f7ca77}
+article[data-severity="Critical"] strong{color:#fb9cb1}
+@media(max-width:42rem){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>PulseChaos benchmark report</h1>
+  <p>Target <code>{{.Target}}</code></p>
+  <p>Generated <time datetime="{{.Generated}}">{{.Generated}}</time></p>
+</header>
+<div class="grid">
+<section>
+  <h2>Summary</h2>
+  <table><tbody>{{range .Summary}}<tr><th scope="row">{{.Label}}</th><td>{{.Value}}</td></tr>{{end}}</tbody></table>
+</section>
+<section>
+  <h2>Latency percentiles</h2>
+  <table><tbody>{{range .Percentiles}}<tr><th scope="row">{{.Label}}</th><td>{{.Value}}</td></tr>{{end}}</tbody></table>
+</section>
+</div>
+<section class="trend">
+  <h2>QPS and P99 latency over time</h2>
+  {{with .Trend}}<svg viewBox="0 0 760 229" role="img" aria-label="Requests per second and P99 latency by elapsed time">
+    <path class="gridlines" d="M62 29H692 M62 70H692 M62 111H692 M62 152H692 M62 193H692"/>
+    <text x="62" y="17">{{.MaxQPS}}</text><text x="692" y="17" text-anchor="end">{{.MaxLatency}}</text>
+    <text x="54" y="197" text-anchor="end">0</text><text x="700" y="197">0</text>
+    <text x="62" y="218">{{.Start}}</text><text x="692" y="218" text-anchor="end">{{.End}}</text>
+    <polyline class="qps" points="{{.QPSPoints}}" />
+    <polyline class="latency" points="{{.LatencyPoints}}" />
+    <circle class="qps" cx="{{.QPSX}}" cy="{{.QPSY}}" r="3" />
+    <circle class="latency" cx="{{.LatencyX}}" cy="{{.LatencyY}}" r="3" />
+  </svg>{{end}}
+  <div class="legend"><span>QPS · left axis</span><span>P99 latency · right axis</span></div>
+</section>
+<div class="grid">
+<section>
+  <h2>HTTP status codes</h2>
+  {{if .StatusCodes}}<table><thead><tr><th>Status</th><th>Requests</th></tr></thead>
+  <tbody>{{range $code, $count := .StatusCodes}}<tr><td>{{$code}}</td><td>{{$count}}</td></tr>{{end}}</tbody></table>
+  {{else}}<p>No status codes recorded.</p>{{end}}
+</section>
+<section>
+  <h2>Error distribution</h2>
+  {{if .ErrorCounts}}<table><thead><tr><th>Category</th><th>Requests</th></tr></thead>
+  <tbody>{{range $category, $count := .ErrorCounts}}<tr><td>{{$category}}</td><td>{{$count}}</td></tr>{{end}}</tbody></table>
+  {{else}}<p>No classified errors recorded.</p>{{end}}
+</section>
+</div>
+<section>
+  <h2>Diagnosis</h2>
+  {{range .Diagnosis}}<article data-severity="{{.Severity}}">
+    <strong>{{.Severity}}</strong>
+    <h3>{{.Title}}</h3>
+    <p>{{.Detail}}</p>
+    {{with .Recommendation}}<p>{{.}}</p>{{end}}
+  </article>{{end}}
+</section>
+</body>
+</html>
